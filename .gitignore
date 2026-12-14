@@ -1,0 +1,4 @@
+node_modules/
+.mutate.lock
+*.log
+.DS_Store

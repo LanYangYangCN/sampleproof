@@ -1,0 +1,17 @@
+{
+  "metrics": [
+    { "name": "request_count", "correction": "horvitz-thompson", "expr": { "kind": "count" } },
+    { "name": "error_count", "correction": "horvitz-thompson", "expr": { "kind": "count", "where": [{ "field": "status", "op": ">=", "value": 500 }] } },
+    {
+      "name": "error_rate",
+      "correction": "horvitz-thompson",
+      "expr": {
+        "kind": "ratio",
+        "num": { "kind": "count", "where": [{ "field": "status", "op": ">=", "value": 500 }] },
+        "den": { "kind": "count" }
+      }
+    },
+    { "name": "avg_latency_ms", "correction": "horvitz-thompson", "expr": { "kind": "avg", "field": "durationMs" } },
+    { "name": "p95_latency_ms", "correction": "horvitz-thompson", "expr": { "kind": "quantile", "field": "durationMs", "q": 0.95 } }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "tail-keeps-errors-only",
+  "assumedRate": 0.1,
+  "stages": [
+    {
+      "kind": "tail",
+      "policies": [
+        { "when": [{ "field": "status", "op": ">=", "value": 500 }], "keep": 1.0 }
+      ],
+      "default": { "keep": 0.1 }
+    }
+  ]
+}

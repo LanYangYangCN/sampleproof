@@ -1,0 +1,8 @@
+{
+  "name": "span-level-20pct",
+  "assumedRate": 0.1,
+  "stages": [
+    { "kind": "head", "rate": 0.5 },
+    { "kind": "span", "rate": 0.2 }
+  ]
+}

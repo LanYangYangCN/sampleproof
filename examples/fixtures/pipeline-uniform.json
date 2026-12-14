@@ -1,0 +1,7 @@
+{
+  "name": "uniform-head-10pct",
+  "assumedRate": 0.1,
+  "stages": [
+    { "kind": "head", "rate": 0.1 }
+  ]
+}

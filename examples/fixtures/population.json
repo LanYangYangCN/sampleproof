@@ -1,0 +1,9 @@
+{
+  "name": "checkout-api",
+  "traces": 200000,
+  "durationMs": { "dist": "lognormal", "min": 0, "median": 120, "sigma": 1.1 },
+  "status": { "errorRate": 0.012, "errorStatus": 500, "okStatus": 200 },
+  "attrs": {
+    "tenant": { "values": ["acme", "globex", "initech"], "weights": [0.6, 0.3, 0.1] }
+  }
+}

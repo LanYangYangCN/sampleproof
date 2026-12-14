@@ -1,0 +1,15 @@
+{
+  "name": "tail-keeps-errors-and-slow",
+  "assumedRate": 0.05,
+  "stages": [
+    { "kind": "head", "rate": 0.5 },
+    {
+      "kind": "tail",
+      "policies": [
+        { "when": [{ "field": "status", "op": ">=", "value": 500 }], "keep": 1.0 },
+        { "when": [{ "field": "durationMs", "op": ">=", "value": 1000 }], "keep": 0.5 }
+      ],
+      "default": { "keep": 0.1 }
+    }
+  ]
+}
