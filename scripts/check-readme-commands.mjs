@@ -7,12 +7,29 @@
 // 文档不能自己证明自己：所以「写对了」不算，得跑出来才算。
 // 第二份文档也要验（ARCHITECTURE.md 里的命令同样会被扫到）。
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join, basename } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DOCS = ['README.md', 'ARCHITECTURE.md'];
+
+// 每条命令都在一次性临时副本里跑，不在项目根跑。
+// 本项目真踩过这个坑：README 的安装块被原样执行，`git clone` 把仓库 clone 进了
+// 项目根，而 `node --test`（无路径参数）会递归扫到那份副本 —— 用例数从 199 静默
+// 翻成 398，所有测试仍然全绿，只是数字不再是这个项目的。
+// 副本排除 .git / node_modules：前者会让 clone 类命令误判，后者体积大且与判定无关。
+const SANDBOX = mkdtempSync(join(tmpdir(), 'sampleproof-readme-'));
+cpSync(ROOT, join(SANDBOX, 'repo'), {
+  recursive: true,
+  filter: (src) => !['.git', 'node_modules'].includes(basename(src)),
+});
+const CWD = join(SANDBOX, 'repo');
+process.on('exit', () => {
+  try { rmSync(SANDBOX, { recursive: true, force: true }); } catch { /* 清理失败不影响判定 */ }
+});
 
 /** 从一段 markdown 里抽出所有 ```bash 块，连同紧跟其后的元数据注释。 */
 function blocksOf(text, doc) {
@@ -67,7 +84,7 @@ function splitTranscript(body) {
 }
 
 function runCommand(command) {
-  const r = spawnSync('/bin/sh', ['-c', command], { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync('/bin/sh', ['-c', command], { cwd: CWD, encoding: 'utf8' });
   return { status: r.status, stdout: (r.stdout ?? '').replace(/\s+$/, ''), stderr: r.stderr ?? '' };
 }
 

@@ -118,3 +118,24 @@ test('每个源文件的头部都写了所属层（注释里的 L0..L7 与实际
     assert.equal(Number(m[1]), LAYER[f], `${f} 头部写 L${m[1]}，分层表是 L${LAYER[f]}`);
   }
 });
+
+// `npm test` 用的是无参数的 `node --test`（跨平台，不依赖 shell 展开 glob），
+// 代价是它会**递归扫全项目**的 *.test.mjs。所以「测试文件只在 test/ 下」是一条
+// 必须被守住的结构不变量 —— 本项目真踩过：README 的安装块被原样执行，
+// `git clone` 把仓库 clone 进了项目根，于是用例数从 199 静默翻成 398，
+// 而所有测试仍然全绿，只是那些数字不再属于这个项目。
+test('测试文件只存在于 test/ 下（否则 node --test 会重复跑副本）', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const found = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name === '.git') continue;
+      const p = `${dir}${e.name}`;
+      if (e.isDirectory()) walk(`${p}/`);
+      else if (e.name.endsWith('.test.mjs')) found.push(p.slice(root.length));
+    }
+  };
+  walk(root);
+  const outside = found.filter((p) => !p.startsWith('test/'));
+  assert.deepEqual(outside, [], `这些测试文件不在 test/ 下：${outside.join(', ')}`);
+});

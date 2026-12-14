@@ -90,12 +90,20 @@ check('10. ARCHITECTURE 层号 ↔ 分层断言一致',
   || `${layerMap.size} 个文件层号一致`);
 
 // ---------- 11：文档里「数出来」的数字必须是数出来的 ----------
+// 两个口径都要核：静态（test/ 里 test( 的个数）与实跑（TAP 的 # tests）。
+// 只核静态会漏掉「实跑扫到了别的目录」这类错 —— 本项目就踩过：README 的安装块
+// 被原样执行，`git clone` 把仓库 clone 进了项目根，`node --test`（无路径参数）
+// 递归扫到那份副本，用例数从 199 静默翻成 398，而静态计数照样是 199。
 const caseCount = readdirSync(`${ROOT}test`)
   .filter((f) => f.endsWith('.test.mjs'))
   .reduce((a, f) => a + [...read(`test/${f}`).matchAll(/^test\(/gm)].length, 0);
+const runTest = spawnSync(process.execPath, ['--test'], { cwd: ROOT, encoding: 'utf8' });
+const tapCounts = [...String(runTest.stdout ?? '').matchAll(/^# tests (\d+)$/gm)].map((m) => Number(m[1]));
+const tapCount = tapCounts.length > 0 ? tapCounts[tapCounts.length - 1] : null;
 const claimedCases = Number((readme.match(/(\d+)\s*个用例/) ?? [])[1]);
-check('11. README 里的用例数 = 测试文件里的 test() 数',
-  claimedCases === caseCount, `文档写 ${claimedCases ?? '(未写)'}，实际 ${caseCount}`);
+check('11. README 用例数 = 静态 test() 数 = 实跑 # tests',
+  claimedCases === caseCount && caseCount === tapCount,
+  `文档写 ${claimedCases ?? '(未写)'}，静态 ${caseCount}，实跑 ${tapCount ?? '(取不到)'}`);
 
 const mutSrc = read('scripts/mutate.mjs');
 const mutCount = [...mutSrc.matchAll(/id:\s*'M\d+-/g)].length;

@@ -80,6 +80,11 @@ git clone https://github.com/LanYangYangCN/sampleproof.git
 cd sampleproof
 node bin/sampleproof.mjs version
 ```
+<!-- skip: 需要网络；版本输出由下面这条本地命令真验 -->
+
+```bash
+node bin/sampleproof.mjs version
+```
 <!-- exit: 0 -->
 <!-- out: 0.1.0 -->
 
@@ -282,7 +287,7 @@ node bin/sampleproof.mjs check <pipeline.json> <metrics.json> --population <pop.
 五道门，全部可以自己跑：
 
 ```bash
-npm test            # 199 个用例
+npm test            # 200 个用例
 npm run sync        # README 规则表 ↔ RULES 双向对账
 npm run check:readme # 本文件里每条命令真跑，输出逐字节比对
 npm run mutate      # 14 条变异，每条都必须被预期的用例抓住

@@ -5,7 +5,7 @@
 // 2. 会改写源码的脚本必须有互斥锁 + 启动快照 + 退出前逐字节比对 —— 光靠 finally 不够，
 //    Ctrl-C 或崩溃时 finally 也可能不执行，留下一个改坏的文件比没跑过更糟。
 
-import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -189,6 +189,9 @@ function runTest(file) {
 }
 
 // ---------- 基线 ----------
+// 基线只跑「变异涉及的」测试文件 —— 但屏幕上必须写清分母，否则「基线 10 个文件全绿」
+// 会被读成「全部测试都绿了」，而实际 test/ 下有 11 个文件（layers.test.mjs 没有对应变异）。
+const totalTestFiles = readdirSync(`${ROOT}test`).filter((f) => f.endsWith('.test.mjs')).length;
 const baselineFiles = [...new Set(MUTATIONS.map((m) => m.test))];
 const baseline = new Map();
 let baselineOk = true;
@@ -247,7 +250,7 @@ console.log(`${'─'.repeat(w0 + w1 + 40)}`);
 for (const r of rows) console.log(`${pad(r[0], w0)}${pad(r[1], w1)}${r[2]}`);
 console.log('');
 const bad = rows.filter((r) => r[1] !== 'caught').length;
-console.log(`基线 ${baselineFiles.length} 个测试文件全绿 · 变异 ${MUTATIONS.length} 条 · 被抓住 ${caught} 条 · 异常 ${bad} 条`);
+console.log(`基线 ${baselineFiles.length}/${totalTestFiles} 个测试文件全绿（变异涉及的）· 变异 ${MUTATIONS.length} 条 · 被抓住 ${caught} 条 · 异常 ${bad} 条`);
 console.log(`源码已还原，${FILES.length} 个文件的 SHA-256 与启动快照逐字节一致`);
 
 cleanup(bad === 0 ? 0 : 1);
